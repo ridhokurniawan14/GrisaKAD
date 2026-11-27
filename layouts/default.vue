@@ -1,0 +1,78 @@
+<script setup lang="ts">
+const auth = useAuth()
+const route = useRoute()
+
+const items = computed(() => {
+  const t = auth.me.value?.type
+  const list: { to: string; label: string; icon: string }[] = []
+  if (t === 'student') list.push({ to: '/', label: 'Beranda', icon: 'home' }, { to: '/tagihan', label: 'Tagihan', icon: 'receipt' }, { to: '/riwayat', label: 'Riwayat', icon: 'clock' }, { to: '/biodata', label: 'Biodata', icon: 'id' })
+  if (t === 'teacher') list.push({ to: '/kelas', label: 'Kelas saya', icon: 'users' })
+  list.push({ to: '/akun', label: 'Akun', icon: 'user' })
+  return list
+})
+
+const active = (to: string) => to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(to + '/') || (to === '/kelas' && route.path.startsWith('/siswa'))
+
+const subtitle = computed(() => {
+  const m = auth.me.value
+  if (!m) return ''
+  return m.type === 'student' ? `Siswa · ${m.student?.class ?? '-'}` : m.classrooms.length ? `Wali kelas ${m.classrooms.map((c) => c.name).join(', ')}` : 'Guru'
+})
+</script>
+
+<template>
+  <div class="min-h-dvh lg:flex">
+    <!-- Laptop / layar lebar: sidebar -->
+    <aside class="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 lg:flex">
+      <div class="px-2 py-3"><BrandMark /></div>
+      <nav class="mt-4 flex flex-1 flex-col gap-1">
+        <NuxtLink
+          v-for="i in items" :key="i.to" :to="i.to"
+          class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition"
+          :class="active(i.to) ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800'"
+        >
+          <Icon :name="i.icon" /> {{ i.label }}
+        </NuxtLink>
+      </nav>
+      <div class="border-t border-slate-200 pt-3 dark:border-zinc-800">
+        <div class="truncate px-2 text-sm font-semibold">{{ auth.me.value?.name }}</div>
+        <div class="truncate px-2 text-xs muted">{{ subtitle }}</div>
+        <div class="mt-3 flex items-center gap-2">
+          <button class="btn btn-ghost flex-1" @click="auth.logout()"><Icon name="logout" /> Keluar</button>
+          <ThemeToggle />
+        </div>
+      </div>
+    </aside>
+
+    <div class="min-w-0 flex-1">
+      <!-- HP: bilah atas ala aplikasi -->
+      <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90 lg:hidden">
+        <div class="flex h-14 items-center justify-between px-4">
+          <BrandMark />
+          <div class="flex items-center gap-1">
+            <div class="max-w-[40vw] truncate text-right text-sm font-medium">{{ auth.me.value?.name }}</div>
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto w-full max-w-4xl px-4 py-5 pb-28 lg:px-8 lg:py-8 lg:pb-10">
+        <slot />
+      </main>
+
+      <!-- HP: tab bawah -->
+      <nav class="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 lg:hidden">
+        <div class="mx-auto flex max-w-md">
+          <NuxtLink
+            v-for="i in items" :key="i.to" :to="i.to"
+            class="flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium"
+            :class="active(i.to) ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-zinc-400'"
+          >
+            <span class="rounded-full px-5 py-1 transition" :class="active(i.to) ? 'bg-amber-500/15' : ''"><Icon :name="i.icon" /></span>
+            {{ i.label }}
+          </NuxtLink>
+        </div>
+      </nav>
+    </div>
+  </div>
+</template>
