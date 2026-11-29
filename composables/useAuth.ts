@@ -3,7 +3,7 @@ import type { Me, Tokens } from '~/types'
 const TOKEN_KEY = 'grisakad.tokens'
 const PKCE_KEY = 'grisakad.pkce'
 const FORCE_KEY = 'grisakad.force_login'
-const SCOPES = 'me:read bills:read profile:write'
+const SCOPES = 'me:read bills:read profile:write gate:scan'
 
 const store = {
   get(k: string, session = false): string | null {

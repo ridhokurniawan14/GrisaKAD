@@ -6,12 +6,13 @@ const items = computed(() => {
   const t = auth.me.value?.type
   const list: { to: string; label: string; icon: string }[] = []
   if (t === 'student') list.push({ to: '/', label: 'Beranda', icon: 'home' }, { to: '/tagihan', label: 'Tagihan', icon: 'receipt' }, { to: '/riwayat', label: 'Riwayat', icon: 'clock' }, { to: '/biodata', label: 'Biodata', icon: 'id' })
-  if (t === 'teacher') list.push({ to: '/kelas', label: 'Kelas saya', icon: 'users' })
+  if (t === 'teacher') list.push({ to: '/guru', label: 'Beranda', icon: 'home' }, { to: '/kelas', label: 'Kelas saya', icon: 'users' }, { to: '/tagihan-kelas', label: 'Tagihan', icon: 'receipt' }, { to: '/absensi', label: 'Absensi', icon: 'clock' })
+  if (t === 'staff' || t === 'gate') list.push({ to: '/pemindai', label: 'Pemindai', icon: 'scan' }, { to: '/laporan', label: 'Laporan', icon: 'receipt' })
   list.push({ to: '/akun', label: 'Akun', icon: 'user' })
   return list
 })
 
-const active = (to: string) => to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(to + '/') || (to === '/kelas' && route.path.startsWith('/siswa'))
+const active = (to: string) => to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(to + '/') || (to === '/tagihan-kelas' && route.path.startsWith('/siswa'))
 
 const subtitle = computed(() => {
   const m = auth.me.value

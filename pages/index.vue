@@ -6,11 +6,16 @@ useHead({ title: 'Beranda · GrisaKAD' })
 const auth = useAuth()
 const m = auth.me.value
 
-// Guru langsung ke kelasnya.
-if (m?.type === 'teacher') await navigateTo('/kelas', { replace: true })
+// Guru ke berandanya sendiri; petugas ke pemindai.
+if (m?.type === 'teacher') await navigateTo('/guru', { replace: true })
+if (m?.type === 'staff' || m?.type === 'gate') await navigateTo('/pemindai', { replace: true })
 
 const isStudent = m?.type === 'student'
 const photo = usePhoto()
+const anns = useAnnouncements()
+const annList = ref<any[]>([])
+onMounted(async () => { try { annList.value = (await anns.fetchAll()).slice(0, 3) } catch { /* kartu disembunyikan */ } })
+const annUnread = computed(() => annList.value.filter(anns.isUnread).length)
 
 // Tiga bagian dimuat sendiri-sendiri: kalau salah satu gagal, yang lain tetap tampil.
 const profile = useLoad(async () => (await auth.api<{ data: Profile }>('id', '/api/v1/me/profile')).data)
@@ -40,6 +45,23 @@ const updatedAt = computed(() => profile.updatedAt.value ?? bills.updatedAt.valu
         <h1 class="truncate text-2xl font-extrabold tracking-tight">{{ namaDepan(auth.me.value?.name) }}</h1>
       </div>
     </div>
+    <!-- Pengumuman: paling atas agar terbaca -->
+    <section v-if="annList.length" class="card border-2" :class="annUnread ? '!border-amber-400' : ''">
+      <NuxtLink to="/pengumuman" class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-zinc-800">
+        <span class="flex items-center gap-2 text-sm font-bold"><Icon name="megaphone" /> Pengumuman
+          <span v-if="annUnread" class="rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-bold text-white">{{ annUnread }} baru</span></span>
+        <span class="text-xs font-semibold text-amber-700 dark:text-amber-300">Lihat semua</span>
+      </NuxtLink>
+      <ul class="divide-y divide-slate-100 dark:divide-zinc-800">
+        <li v-for="a in annList" :key="a.id">
+          <NuxtLink to="/pengumuman" class="block px-4 py-3 text-sm">
+            <div class="flex items-center gap-2 font-semibold"><span v-if="anns.isUnread(a)" class="h-2 w-2 shrink-0 rounded-full bg-emerald-500" /><span class="truncate">{{ a.title }}</span></div>
+            <div class="mt-0.5 line-clamp-2 text-xs muted">{{ a.body }}</div>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
     <NuxtLink v-if="photo.status.value && !photo.status.value.approved && !photo.status.value.pending" to="/foto" class="block rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
       <div class="font-semibold">Tambahkan foto profil</div>
       <p class="mt-0.5 text-xs">Foto dipakai di kartu pelajar digital. Ketuk untuk mengunggah.</p>
@@ -54,6 +76,7 @@ const updatedAt = computed(() => profile.updatedAt.value ?? bills.updatedAt.valu
           <div class="text-xs uppercase tracking-wide muted">Kelas saya</div>
           <div class="truncate text-lg font-bold">{{ profile.data.value?.class ?? auth.me.value?.student?.class ?? 'Belum ada kelas' }}</div>
           <div v-if="profile.data.value?.major" class="truncate text-sm muted">{{ profile.data.value.major }}</div>
+          <div v-if="profile.data.value?.entry_year" class="mt-1 inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">Angkatan {{ profile.data.value.entry_year }}</div>
         </div>
       </div>
       <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-sm dark:border-zinc-800">
@@ -96,8 +119,13 @@ const updatedAt = computed(() => profile.updatedAt.value ?? bills.updatedAt.valu
       <div v-if="last" class="shrink-0 text-right text-lg font-extrabold">{{ rp(last.amount) }}</div>
     </NuxtLink>
 
-    <!-- Jalan pintas -->
+    <NuxtLink to="/absen" class="flex items-center justify-between gap-3 rounded-2xl bg-amber-500 p-4 text-white shadow-sm transition active:scale-[.99]">
+      <span class="flex items-center gap-3"><Icon name="scan" /><span><span class="block text-sm font-bold">Tampilkan QR absen</span><span class="block text-xs opacity-90">Untuk dipindai petugas di gerbang</span></span></span>
+      <Icon name="chevron" />
+    </NuxtLink>
+
     <div class="grid grid-cols-2 gap-3">
+      <NuxtLink to="/kartu" class="card col-span-2 flex items-center gap-3 p-4 text-sm font-semibold transition hover:border-amber-400/60"><Icon name="id" /> Kartu pelajar</NuxtLink>
       <NuxtLink to="/biodata" class="card flex items-center gap-3 p-4 text-sm font-semibold transition hover:border-amber-400/60"><Icon name="id" /> Biodata</NuxtLink>
       <NuxtLink to="/riwayat" class="card flex items-center gap-3 p-4 text-sm font-semibold transition hover:border-amber-400/60"><Icon name="clock" /> Riwayat</NuxtLink>
     </div>

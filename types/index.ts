@@ -16,13 +16,13 @@ export interface StudentBills {
 export interface ClassBills {
   class: { id: string; name: string }
   academic_year: { code: string; name: string }
-  students: { student: StudentRef; status: BillStatus; total: Amounts }[]
+  students: { student: StudentRef; status: BillStatus; total: Amounts; owed?: { label: string; remaining: number }[] }[]
 }
 
 export interface Me {
   id: number
   name: string
-  type: 'student' | 'teacher' | 'staff'
+  type: 'student' | 'teacher' | 'staff' | 'gate'
   scopes: string[]
   student: StudentRef | null
   teacher: { id: string; name: string } | null
@@ -72,3 +72,51 @@ export interface PhotoStatus {
   pending_at?: string | null
   rejected: { reason: string | null; at: string | null } | null
 }
+
+export interface CardData {
+  eligible: boolean
+  reason: 'no_photo' | null
+  student: {
+    full_name: string
+    nisn: string | null
+    nis: string | null
+    birth_place: string | null
+    birth_date: string | null
+    class: string | null
+    major: string | null
+    entry_year: number | null
+  }
+  school: { name: string; short_name: string | null; address: string; phone: string | null }
+  valid_until: string | null
+  template: { front: boolean; back: boolean; text_color: string; version: number | null }
+}
+
+export interface CorrectionField { key: string; label: string; kind: 'text' | 'date' | 'gender' | 'phone'; current: string | null }
+export interface CorrectionRow {
+  id: number; field: string; label: string; current: string | null; proposed: string
+  status: 'pending' | 'approved' | 'rejected'; reject_reason: string | null; created_at: string | null; reviewed_at: string | null
+}
+
+export interface Announcement {
+  id: number
+  title: string
+  body: string
+  pinned: boolean
+  published_at: string | null
+  attachment: { name: string } | null
+}
+
+export interface RosterContact { phone: string; source: 'ayah' | 'ibu' | 'wali' | 'siswa'; name: string | null }
+export interface RosterGuardian { relation: string; name: string | null; occupation: string | null; phone: string | null; primary: boolean }
+export interface RosterStudent {
+  id: string; name: string; nisn: string | null; nis: string | null; gender: string | null
+  birth_place: string | null; birth_date: string | null; address: string | null; entry_year: number | string | null; phone: string | null
+  guardians: RosterGuardian[]; contact: RosterContact | null
+}
+export interface TeacherProfile { name: string; nip: string | null; nuptk: string | null; email: string | null; phone: string | null; gender: string | null; birth_place: string | null; birth_date: string | null; employment_status: string | null; additional_duty: string | null }
+export interface ClassDash {
+  class: { id: number | string; name: string }; total: number; male: number; female: number; parent_numbers: number
+  today: { present: number; late: number; absent: string[] }
+  week: { date: string; present: number; rate: number }[]
+}
+export interface Roster { class: { id: number | string; name: string }; students: RosterStudent[] }

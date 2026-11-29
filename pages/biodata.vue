@@ -41,14 +41,16 @@ const rows = computed(() => {
         <Avatar :name="data.full_name" size="lg" />
         <div class="min-w-0">
           <h2 class="truncate text-lg font-bold">{{ data.full_name }}</h2>
-          <p class="text-sm muted">{{ data.class ?? 'Belum ada kelas' }}<template v-if="data.nisn"> · NISN {{ data.nisn }}</template></p>
+          <p class="text-sm muted">{{ data.class ?? 'Belum ada kelas' }}<template v-if="data.entry_year"> · Angkatan {{ data.entry_year }}</template></p>
+          <p v-if="data.nisn" class="text-sm muted">NISN {{ data.nisn }}</p>
           <NuxtLink to="/foto" class="mt-1 inline-block text-sm font-semibold text-amber-700 dark:text-amber-300">Ubah foto profil</NuxtLink>
         </div>
       </section>
 
       <section class="rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
         <div class="font-semibold">Periksa data kamu</div>
-        <p class="mt-1">Data ini hanya bisa dilihat dan tidak bisa diubah sendiri. Kalau ada yang tidak sesuai, temui operator sekolah sambil membawa <strong>Kartu Keluarga (KK)</strong> untuk diperbaiki.</p>
+        <p class="mt-1">Data ini hanya bisa dilihat dan tidak bisa diubah sendiri. Kalau ada yang tidak sesuai, ajukan perbaikan dengan melampirkan <strong>Kartu Keluarga (KK)</strong>; operator akan memeriksanya.</p>
+        <NuxtLink to="/perbaikan" class="mt-2 inline-block font-semibold underline">Ajukan perbaikan data</NuxtLink>
       </section>
 
       <section class="card">

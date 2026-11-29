@@ -30,7 +30,7 @@ export default defineNuxtConfig({
       title: 'GrisaKAD',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'theme-color', content: '#f59e0b' },
+        { name: 'theme-color', content: '#3b82f6' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-title', content: 'GrisaKAD' },
       ],
@@ -52,7 +52,7 @@ export default defineNuxtConfig({
       short_name: 'GrisaKAD',
       description: 'Sistem akademik SMK PGRI 1 Giri Banyuwangi',
       lang: 'id',
-      theme_color: '#f59e0b',
+      theme_color: '#3b82f6',
       background_color: '#0b0b0d',
       display: 'standalone',
       orientation: 'portrait',
