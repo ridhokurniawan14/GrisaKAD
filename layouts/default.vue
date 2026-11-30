@@ -1,7 +1,10 @@
 <script setup lang="ts">
 const auth = useAuth()
 const route = useRoute()
-
+const notif = useNotifications()
+onMounted(() => notif.start())
+onBeforeUnmount(() => notif.stop())
+const dot = (to: string) => to === '/riwayat' && notif.notices.value.length > 0
 const items = computed(() => {
   const t = auth.me.value?.type
   const list: { to: string; label: string; icon: string }[] = []
@@ -33,6 +36,7 @@ const subtitle = computed(() => {
           :class="active(i.to) ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800'"
         >
           <Icon :name="i.icon" /> {{ i.label }}
+          <span v-if="dot(i.to)" class="ml-auto h-2.5 w-2.5 rounded-full bg-rose-500" aria-label="Ada pembaruan" />
         </NuxtLink>
       </nav>
       <div class="border-t border-slate-200 pt-3 dark:border-zinc-800">
@@ -58,6 +62,8 @@ const subtitle = computed(() => {
       </header>
 
       <main class="mx-auto w-full max-w-4xl px-4 py-5 pb-28 lg:px-8 lg:py-8 lg:pb-10">
+        <InstallBanner />
+        <NoticeBar v-if="auth.me.value?.type === 'student'" />
         <slot />
       </main>
 
@@ -69,7 +75,10 @@ const subtitle = computed(() => {
             class="flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium"
             :class="active(i.to) ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-zinc-400'"
           >
-            <span class="rounded-full px-5 py-1 transition" :class="active(i.to) ? 'bg-amber-500/15' : ''"><Icon :name="i.icon" /></span>
+            <span class="relative rounded-full px-5 py-1 transition" :class="active(i.to) ? 'bg-amber-500/15' : ''">
+              <Icon :name="i.icon" />
+              <span v-if="dot(i.to)" class="absolute right-3 top-0.5 h-2.5 w-2.5 rounded-full bg-rose-500" aria-label="Ada pembaruan" />
+            </span>
             {{ i.label }}
           </NuxtLink>
         </div>

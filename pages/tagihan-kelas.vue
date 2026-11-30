@@ -7,10 +7,30 @@ const auth = useAuth()
 const { data, error, loading, updatedAt, load } = useLoad(async () => (await auth.api<{ data: ClassBills[] }>('pay', '/api/v1/me/classes')).data)
 
 const wa = useWhatsApp()
-onMounted(() => wa.load())
-const waOf = (s: { student: { id: string; name: string; nisn: string | null; class: string | null }; total: { remaining: number }; owed?: { label: string; remaining: number }[] }) => {
+onMounted(() => wa.reload())
+const waOf = (s: { student: { id: string; name: string; nisn: string | null; class: string | null }; total: { remaining: number }; owed?: { label: string; remaining: number }[]; last_paid_at?: string | null }) => {
   const c = wa.find(s.student.id, s.student.nisn)
-  return { c, href: wa.link(c, s.student, s.total.remaining, s.owed), label: wa.label(c) }
+  return { c, href: wa.link(c, s.student, s.total.remaining, s.owed, s.last_paid_at), label: wa.label(c) }
+}
+
+const sheetBusy = ref(false)
+const sheetErr = ref('')
+async function downloadSheet() {
+  if (!cls.value) return
+  sheetErr.value = ''
+  sheetBusy.value = true
+  try {
+    const blob = await auth.api<Blob>('pay', `/api/v1/classes/${encodeURIComponent(cls.value.class.id)}/bill-sheet`, { responseType: 'blob' })
+    const url = URL.createObjectURL(new Blob([blob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `lembar-tagihan-${cls.value.class.name.replace(/\s+/g, '-').toLowerCase()}.xlsx`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (e: any) {
+    const c = e?.status ?? e?.response?.status
+    sheetErr.value = `Gagal membuat file${c ? ` (kode ${c})` : ''}. ${c === 404 ? 'Route bill-sheet belum dipasang di GrisaPay.' : 'Coba lagi.'}`
+  } finally { sheetBusy.value = false }
 }
 
 const picked = ref(0)
@@ -76,6 +96,8 @@ const countOf = (k: string) => (k === 'semua' ? cls.value?.students.length ?? 0 
           <span class="muted">Terbayar {{ rp(sum.paid) }}</span>
           <span class="font-semibold">Sisa {{ rp(sum.remaining) }}</span>
         </div>
+        <button class="btn btn-ghost mt-3 w-full" :disabled="sheetBusy" @click="downloadSheet">{{ sheetBusy ? 'Membuat file…' : 'Unduh lembar tagihan (Excel)' }}</button>
+        <p v-if="sheetErr" class="mt-2 text-xs text-rose-600 dark:text-rose-400">{{ sheetErr }}</p>
       </section>
 
       <div class="relative mt-4">

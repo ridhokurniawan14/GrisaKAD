@@ -22,7 +22,7 @@ const profile = useLoad(async () => (await auth.api<{ data: Profile }>('id', '/a
 const bills = useLoad(async () => (await auth.api<{ data: StudentBills }>('pay', '/api/v1/me/bills')).data)
 const payments = useLoad(async () => (await auth.api<{ data: PaymentRow[] }>('pay', '/api/v1/me/payments')).data)
 
-const last = computed(() => payments.data.value?.[0] ?? null)
+const last = computed(() => payments.data.value?.find((p) => p.status !== 'ditolak') ?? null)
 const net = computed(() => (bills.data.value ? bills.data.value.total.bill - bills.data.value.total.discount : 0))
 const pct = computed(() => (net.value > 0 ? Math.min(100, Math.round(((bills.data.value?.total.paid ?? 0) / net.value) * 100)) : 0))
 

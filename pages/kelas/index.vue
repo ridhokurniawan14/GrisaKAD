@@ -4,6 +4,7 @@ import type { Roster, RosterStudent } from '~/types'
 useHead({ title: 'Kelas saya · GrisaKAD' })
 
 const auth = useAuth()
+const wa = useWhatsApp()
 const { data, error, loading, updatedAt, load } = useLoad(async () => (await auth.api<{ data: Roster[] }>('id', '/api/v1/me/roster')).data)
 
 const picked = ref(0)
@@ -66,6 +67,7 @@ async function saveGuardian(r: string) {
   try {
     await auth.api('id', `/api/v1/me/roster/${encodeURIComponent(d.id)}/guardian`, { method: 'PUT', body: { relation: r, phone: f.phone, name: f.name } })
     await load()
+    wa.reload()
     detail.value = data.value?.[picked.value]?.students.find((x) => x.id === d.id) ?? null
     nextTick(() => { form[r].ok = true; form[r].msg = 'Tersimpan ✓' })
   } catch (e: any) {

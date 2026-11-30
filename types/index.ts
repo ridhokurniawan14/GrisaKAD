@@ -10,13 +10,14 @@ export interface StudentBills {
   status: BillStatus
   categories: Category[]
   total: Amounts
+  last_paid_at?: string | null
   as_of?: string
 }
 
 export interface ClassBills {
   class: { id: string; name: string }
   academic_year: { code: string; name: string }
-  students: { student: StudentRef; status: BillStatus; total: Amounts; owed?: { label: string; remaining: number }[] }[]
+  students: { student: StudentRef; status: BillStatus; total: Amounts; owed?: { label: string; remaining: number }[]; last_paid_at?: string | null }[]
 }
 
 export interface Me {
@@ -33,12 +34,14 @@ export interface Tokens { access: string; refresh: string; expiresAt: number }
 
 export interface PaymentItem { label: string; amount: number }
 export interface PaymentRow {
+  ref: string
   receipt_no: string | null
   paid_at: string | null
   method: string
   method_label: string
   amount: number
-  status: 'sah' | 'menunggu'
+  status: 'sah' | 'menunggu' | 'ditolak'
+  reason?: string | null
   academic_year: string | null
   items: PaymentItem[]
 }
