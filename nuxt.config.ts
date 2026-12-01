@@ -46,6 +46,7 @@ export default defineNuxtConfig({
   },
 
   pwa: {
+    devOptions: { enabled: true, type: 'module' },
     registerType: 'autoUpdate',
     manifest: {
       name: 'GrisaKAD',

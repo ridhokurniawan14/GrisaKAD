@@ -46,6 +46,7 @@ const updatedAt = computed(() => profile.updatedAt.value ?? bills.updatedAt.valu
       </div>
     </div>
     <!-- Pengumuman: paling atas agar terbaca -->
+    <AgendaCard />
     <section v-if="annList.length" class="card border-2" :class="annUnread ? '!border-amber-400' : ''">
       <NuxtLink to="/pengumuman" class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-zinc-800">
         <span class="flex items-center gap-2 text-sm font-bold"><Icon name="megaphone" /> Pengumuman
@@ -105,7 +106,7 @@ const updatedAt = computed(() => profile.updatedAt.value ?? bills.updatedAt.valu
     </NuxtLink>
 
     <!-- Pembayaran terakhir -->
-    <NuxtLink to="/riwayat" class="card flex items-center justify-between gap-3 p-5 transition hover:border-amber-400/60">
+    <NuxtLink to="/tagihan#riwayat" class="card flex items-center justify-between gap-3 p-5 transition hover:border-amber-400/60">
       <div class="min-w-0">
         <div class="text-xs uppercase tracking-wide muted">Pembayaran terakhir</div>
         <template v-if="last">
@@ -127,7 +128,7 @@ const updatedAt = computed(() => profile.updatedAt.value ?? bills.updatedAt.valu
     <div class="grid grid-cols-2 gap-3">
       <NuxtLink to="/kartu" class="card col-span-2 flex items-center gap-3 p-4 text-sm font-semibold transition hover:border-amber-400/60"><Icon name="id" /> Kartu pelajar</NuxtLink>
       <NuxtLink to="/biodata" class="card flex items-center gap-3 p-4 text-sm font-semibold transition hover:border-amber-400/60"><Icon name="id" /> Biodata</NuxtLink>
-      <NuxtLink to="/riwayat" class="card flex items-center gap-3 p-4 text-sm font-semibold transition hover:border-amber-400/60"><Icon name="clock" /> Riwayat</NuxtLink>
+      <NuxtLink to="/tagihan#riwayat" class="card flex items-center gap-3 p-4 text-sm font-semibold transition hover:border-amber-400/60"><Icon name="clock" /> Riwayat</NuxtLink>
     </div>
   </div>
 </template>

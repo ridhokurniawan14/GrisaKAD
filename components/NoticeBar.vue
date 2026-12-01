@@ -13,8 +13,8 @@ const tone = (t: string) => t === 'ok' ? 'border-emerald-300 bg-emerald-50 dark:
       </div>
     </div>
     <div class="flex items-center justify-end gap-3 text-xs font-semibold">
-      <NuxtLink to="/riwayat" class="text-amber-700 dark:text-amber-300">Lihat riwayat</NuxtLink>
-      <button class="muted" @click="notif.dismiss()">Tutup</button>
+      <NuxtLink to="/tagihan#riwayat" class="text-amber-700 dark:text-amber-300">Lihat riwayat</NuxtLink>
+      <button class="muted" @click="notif.markAllRead()">Tutup</button>
     </div>
   </section>
 </template>

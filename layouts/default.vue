@@ -4,11 +4,11 @@ const route = useRoute()
 const notif = useNotifications()
 onMounted(() => notif.start())
 onBeforeUnmount(() => notif.stop())
-const dot = (to: string) => to === '/riwayat' && notif.notices.value.length > 0
+const dot = (to: string) => to === '/tagihan' && notif.unread.value > 0
 const items = computed(() => {
   const t = auth.me.value?.type
   const list: { to: string; label: string; icon: string }[] = []
-  if (t === 'student') list.push({ to: '/', label: 'Beranda', icon: 'home' }, { to: '/tagihan', label: 'Tagihan', icon: 'receipt' }, { to: '/riwayat', label: 'Riwayat', icon: 'clock' }, { to: '/biodata', label: 'Biodata', icon: 'id' })
+  if (t === 'student') list.push({ to: '/', label: 'Beranda', icon: 'home' }, { to: '/tagihan', label: 'Tagihan', icon: 'receipt' }, { to: '/biodata', label: 'Biodata', icon: 'id' })
   if (t === 'teacher') list.push({ to: '/guru', label: 'Beranda', icon: 'home' }, { to: '/kelas', label: 'Kelas saya', icon: 'users' }, { to: '/tagihan-kelas', label: 'Tagihan', icon: 'receipt' }, { to: '/absensi', label: 'Absensi', icon: 'clock' })
   if (t === 'staff' || t === 'gate') list.push({ to: '/pemindai', label: 'Pemindai', icon: 'scan' }, { to: '/laporan', label: 'Laporan', icon: 'receipt' })
   list.push({ to: '/akun', label: 'Akun', icon: 'user' })
@@ -55,8 +55,9 @@ const subtitle = computed(() => {
         <div class="flex h-14 items-center justify-between px-4">
           <BrandMark />
           <div class="flex items-center gap-1">
-            <div class="max-w-[40vw] truncate text-right text-sm font-medium">{{ auth.me.value?.name }}</div>
-            <ThemeToggle />
+            <NotifBell v-if="auth.me.value?.type === 'student'" />
+            <div class="max-w-[38vw] truncate px-1 text-right text-sm font-medium">{{ auth.me.value?.name }}</div>
+            <NuxtLink to="/akun" aria-label="Akun"><Avatar :name="auth.me.value?.name" size="sm" /></NuxtLink>
           </div>
         </div>
       </header>
