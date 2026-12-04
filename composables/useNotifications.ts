@@ -61,6 +61,16 @@ export const useNotifications = () => {
     markSeen(list) // sudah dicatat ke daftar, jangan dihitung dua kali
   }
 
+  /** Pengingat pembayaran dari bendahara: masuk daftar lonceng sekali per jendela tampil. */
+  async function remind() {
+    try {
+      const r = (await auth.api<{ data: { key: string; title: string; message: string } | null }>('pay', '/api/v1/me/reminder')).data
+      if (!r || items.value.some((n) => n.key === r.key)) return
+      items.value = [{ key: r.key, tone: 'warn' as const, title: r.title, body: r.message, at: Date.now(), read: false }, ...items.value].slice(0, 20)
+      saveItems()
+    } catch { /* diam */ }
+  }
+
   function markAllRead() {
     if (!unread.value) return
     items.value = items.value.map((n) => ({ ...n, read: true }))
@@ -74,6 +84,7 @@ export const useNotifications = () => {
       const list = (await auth.api<{ data: PaymentRow[] }>('pay', '/api/v1/me/payments')).data ?? []
       rows.value = list
       evaluate(list)
+      await remind()
       if (route.path === '/tagihan') markAllRead() // sedang melihat riwayat = sudah dibaca
     } catch { /* diam: coba lagi pada pemeriksaan berikutnya */ }
   }

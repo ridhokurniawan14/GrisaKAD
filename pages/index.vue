@@ -46,6 +46,7 @@ const updatedAt = computed(() => profile.updatedAt.value ?? bills.updatedAt.valu
       </div>
     </div>
     <!-- Pengumuman: paling atas agar terbaca -->
+    <ReminderCard />
     <AgendaCard />
     <section v-if="annList.length" class="card border-2" :class="annUnread ? '!border-amber-400' : ''">
       <NuxtLink to="/pengumuman" class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-zinc-800">

@@ -44,6 +44,7 @@ const showAbsent = ref(false)
       <h1 class="truncate text-2xl font-extrabold tracking-tight">{{ auth.me.value?.name }}</h1>
     </div>
 
+    <ReminderCard />
     <AlertCard />
     <AgendaCard />
     <section v-if="annList.length" class="card border-2" :class="annUnread ? '!border-amber-400' : ''">
