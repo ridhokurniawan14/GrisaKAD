@@ -46,6 +46,7 @@ const updatedAt = computed(() => profile.updatedAt.value ?? bills.updatedAt.valu
       </div>
     </div>
     <JadwalCard />
+    <UlasanCard />
     <!-- Pengumuman: paling atas agar terbaca -->
     <ReminderCard />
     <AgendaCard />

@@ -45,8 +45,11 @@ const showAbsent = ref(false)
     </div>
     
     <JadwalCard />
+    <JurnalCard />
+    <PantauanCard />
     <ReminderCard />
     <AlertCard />
+    <UlasanCard />
     <AgendaCard />
     <section v-if="annList.length" class="card border-2" :class="annUnread ? '!border-amber-400' : ''">
       <NuxtLink to="/pengumuman" class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-zinc-800">
@@ -62,11 +65,11 @@ const showAbsent = ref(false)
       </ul>
     </section>
 
-    <LoadBar :loading="loading" :updated-at="updatedAt" @refresh="reload()" />
+    <LoadBar v-if="loading || dash.data.value?.length" :loading="loading" :updated-at="updatedAt" @refresh="reload()" />
 
     <Skeleton v-if="dash.loading.value && !dash.data.value" />
     <div v-else-if="dash.error.value && !dash.data.value" class="card p-5 text-sm text-rose-600 dark:text-rose-400">{{ dash.error.value }}</div>
-    <div v-else-if="dash.data.value && !dash.data.value.length" class="card p-5 text-sm muted">Anda belum ditetapkan sebagai wali kelas pada tahun ajaran aktif. Hubungi admin.</div>
+    <!-- Guru yang bukan wali kelas: tidak ada kartu kelas (bukan kesalahan). -->
 
     <template v-else-if="d">
       <div v-if="dash.data.value!.length > 1" class="flex gap-2 overflow-x-auto">

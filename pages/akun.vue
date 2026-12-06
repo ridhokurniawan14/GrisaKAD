@@ -22,6 +22,7 @@ const canInstall = computed(() => !!$pwa && $pwa.showInstallPrompt && !$pwa.isPW
     <section class="card p-5">
       <div class="text-lg font-bold">{{ m?.name }}</div>
       <div class="text-sm muted">{{ roleText }}</div>
+      <RoleBadges />
       <dl class="mt-4 space-y-2 text-sm">
         <div v-if="m?.student" class="flex justify-between"><dt class="muted">NISN</dt><dd class="font-medium">{{ m.student.nisn }}</dd></div>
         <div v-if="m?.student" class="flex justify-between"><dt class="muted">Kelas</dt><dd class="font-medium">{{ m.student.class ?? '-' }}</dd></div>

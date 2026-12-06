@@ -9,13 +9,34 @@ const items = computed(() => {
   const t = auth.me.value?.type
   const list: { to: string; label: string; icon: string }[] = []
   if (t === 'student') list.push({ to: '/', label: 'Beranda', icon: 'home' }, { to: '/tagihan', label: 'Tagihan', icon: 'receipt' }, { to: '/biodata', label: 'Biodata', icon: 'id' })
-  if (t === 'teacher') list.push({ to: '/guru', label: 'Beranda', icon: 'home' }, { to: '/kelas', label: 'Kelas saya', icon: 'users' }, { to: '/tagihan-kelas', label: 'Tagihan', icon: 'receipt' }, { to: '/absensi', label: 'Absensi', icon: 'clock' })
+  if (t === 'teacher') {
+    list.push({ to: '/guru', label: 'Beranda', icon: 'home' })
+    // Menu kelas hanya untuk guru yang menjadi wali kelas.
+    if (auth.me.value?.classrooms?.length) list.push({ to: '/kelas', label: 'Kelas saya', icon: 'users' }, { to: '/tagihan-kelas', label: 'Tagihan', icon: 'receipt' }, { to: '/absensi', label: 'Absensi', icon: 'clock' })
+  }
   if (t === 'staff' || t === 'gate') list.push({ to: '/pemindai', label: 'Pemindai', icon: 'scan' }, { to: '/laporan', label: 'Laporan', icon: 'receipt' })
   list.push({ to: '/akun', label: 'Akun', icon: 'user' })
   return list
 })
 
 const active = (to: string) => to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(to + '/') || (to === '/tagihan-kelas' && route.path.startsWith('/siswa'))
+
+// Penjaga halaman: ketik URL langsung pun tetap ditolak (403) bila tidak berhak.
+const perms = usePermissions()
+const forbidden = computed(() => {
+  const m = auth.me.value
+  if (!m) return false // belum termuat; data sebenarnya tetap dijaga server
+  const p = route.path
+  const under = (base: string) => p === base || p.startsWith(base + '/')
+  const isWali = !!m.classrooms?.length
+  if (['/kelas', '/tagihan-kelas', '/absensi', '/siswa'].some(under)) return !(m.type === 'teacher' && isWali)
+  if (['/guru', '/jurnal'].some(under)) return m.type !== 'teacher'
+  if (under('/ulasan-hasil')) return m.type !== 'teacher'
+  if (under('/ulasan')) return m.type !== 'student'
+  if (under('/pantauan')) return !(m.type === 'teacher' && perms.can('journals.view'))
+  if (['/pemindai', '/laporan'].some(under)) return !(m.type === 'staff' || m.type === 'gate')
+  return false
+})
 
 const subtitle = computed(() => {
   const m = auth.me.value
@@ -65,7 +86,13 @@ const subtitle = computed(() => {
       <main class="mx-auto w-full max-w-4xl px-4 py-5 pb-28 lg:px-8 lg:py-8 lg:pb-10">
         <InstallBanner />
         <NoticeBar v-if="auth.me.value?.type === 'student'" />
-        <slot />
+        <div v-if="forbidden" class="card mx-auto mt-10 max-w-sm p-8 text-center">
+          <div class="text-5xl font-extrabold text-rose-500">403</div>
+          <p class="mt-2 font-semibold">Anda tidak punya akses ke halaman ini.</p>
+          <p class="mt-1 text-sm muted">Hubungi admin bila Anda merasa seharusnya bisa membukanya.</p>
+          <button type="button" class="btn btn-primary mt-5" @click="navigateTo(auth.me.value?.type === 'teacher' ? '/guru' : '/', { replace: true })">Kembali ke beranda</button>
+        </div>
+        <slot v-else />
       </main>
 
       <!-- HP: tab bawah -->
