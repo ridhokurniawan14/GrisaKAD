@@ -45,6 +45,7 @@ const updatedAt = computed(() => profile.updatedAt.value ?? bills.updatedAt.valu
         <h1 class="truncate text-2xl font-extrabold tracking-tight">{{ namaDepan(auth.me.value?.name) }}</h1>
       </div>
     </div>
+    <JadwalCard />
     <!-- Pengumuman: paling atas agar terbaca -->
     <ReminderCard />
     <AgendaCard />

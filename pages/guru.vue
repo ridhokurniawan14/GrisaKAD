@@ -43,7 +43,8 @@ const showAbsent = ref(false)
       <p class="text-sm muted">{{ salamWaktu() }},</p>
       <h1 class="truncate text-2xl font-extrabold tracking-tight">{{ auth.me.value?.name }}</h1>
     </div>
-
+    
+    <JadwalCard />
     <ReminderCard />
     <AlertCard />
     <AgendaCard />
