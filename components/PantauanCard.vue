@@ -7,12 +7,5 @@ const pct = computed(() => (d.value && d.value.total ? Math.round((d.value.fille
 </script>
 
 <template>
-  <NuxtLink v-if="d && can('journals.view')" to="/pantauan" class="card flex items-center gap-3 px-4 py-3">
-    <Icon name="clock" class="shrink-0" />
-    <div class="min-w-0 flex-1">
-      <div class="text-sm font-bold">Pantauan jurnal guru</div>
-      <p class="text-sm">7 hari terakhir: <b :class="pct < 80 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'">{{ pct }}%</b> terisi ({{ d.filled }} dari {{ d.total }} pertemuan)</p>
-    </div>
-    <span class="text-xs muted">›</span>
-  </NuxtLink>
+  <AlertStrip v-if="d && can('journals.view')" to="/pantauan" icon="clock" :tone="pct < 80 ? 'rose' : 'plain'" title="Pantauan jurnal guru" :text="`7 hari terakhir ${pct}% terisi (${d.filled}/${d.total})`" />
 </template>

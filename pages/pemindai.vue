@@ -10,7 +10,8 @@ interface ScanResult {
 }
 
 const auth = useAuth()
-const isStaff = computed(() => ['staff', 'gate'].includes(auth.me.value?.type ?? ''))
+// Petugas tetap (staf/gate) atau siswa/guru yang sedang ditugaskan piket (gate_duty dari /me).
+const isStaff = computed(() => ['staff', 'gate'].includes(auth.me.value?.type ?? '') || !!(auth.me.value as any)?.gate_duty)
 const hasScope = computed(() => !auth.me.value || auth.me.value.scopes.includes('gate:scan'))
 
 const video = ref<HTMLVideoElement | null>(null)
@@ -61,7 +62,7 @@ async function submit(raw: string) {
     } else if (res.status === 'duplicate') { counts.dup++; beep('warn') } else { beep('bad') }
   } catch (e: any) {
     const s = e?.status ?? e?.response?.status
-    result.value = { status: 'invalid', message: s === 403 ? 'Akun ini bukan petugas gerbang.' : 'Gagal menghubungi server. Coba lagi.' }
+    result.value = { status: 'invalid', message: s === 403 ? 'Anda tidak sedang bertugas piket gerbang.' : 'Gagal menghubungi server. Coba lagi.' }
     beep('bad')
   } finally {
     busy.value = false

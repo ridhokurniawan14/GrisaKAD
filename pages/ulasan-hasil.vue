@@ -60,7 +60,7 @@ const stLabel = { soon: 'Belum dibuka', open: 'Sedang dibuka', closed: 'Selesai'
       <div v-else-if="mine.error.value" class="card p-5 text-sm text-rose-600 dark:text-rose-400">{{ mine.error.value }}</div>
       <div v-else-if="!mine.data.value?.periods.length" class="card p-5 text-sm muted">Belum ada periode ulasan guru.</div>
       <div v-else-if="mine.data.value?.locked" class="card p-5 text-sm">Pengisian oleh siswa masih berjalan sampai <b>{{ tgl(mine.data.value.period!.closes_on) }}</b>. Hasil dapat dilihat setelah periode ditutup.</div>
-      <UlasanHasil v-else-if="mine.data.value?.result" :result="mine.data.value.result" />
+      <UlasanDetail v-else-if="mine.data.value?.result" :result="mine.data.value.result" />
     </template>
 
     <!-- Semua guru -->
@@ -95,7 +95,7 @@ const stLabel = { soon: 'Belum dibuka', open: 'Sedang dibuka', closed: 'Selesai'
         <button class="text-xs font-semibold text-amber-700 dark:text-amber-300" @click="picked = null">‹ Semua guru</button>
         <Skeleton v-if="detail.loading.value && !detail.data.value" />
         <div v-else-if="detail.error.value" class="card p-5 text-sm text-rose-600 dark:text-rose-400">{{ detail.error.value }}</div>
-        <UlasanHasil v-else-if="detail.data.value" :result="detail.data.value" />
+        <UlasanDetail v-else-if="detail.data.value" :result="detail.data.value" />
       </template>
     </template>
   </div>

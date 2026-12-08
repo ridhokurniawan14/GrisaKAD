@@ -26,9 +26,9 @@ const who = (i: any) => (d.value?.role === 'teacher' ? (i.classes ?? []).join(' 
     <p v-if="d.holiday" class="text-sm text-rose-600 dark:text-rose-400">Libur: {{ d.holiday }}</p>
     <p v-else-if="!lessons.length" class="text-sm muted">Tidak ada jam pelajaran hari ini.</p>
     <template v-else>
-      <p v-if="current" class="text-sm"><span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">Sekarang</span>
+      <p v-if="current" class="truncate text-sm"><span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">Sekarang</span>
         <b class="ml-1">{{ current.subject_short }}</b> · {{ who(current) }} <span class="muted">({{ current.start }}–{{ current.end }})</span></p>
-      <p v-if="next" class="text-sm"><span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:text-sky-300">Berikutnya</span>
+      <p v-if="next" class="truncate text-sm"><span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:text-sky-300">Berikutnya</span>
         <b class="ml-1">{{ next.subject_short }}</b> · {{ who(next) }} <span class="muted">({{ next.start }}–{{ next.end }})</span></p>
       <p v-if="!current && !next" class="text-sm muted">Jam pelajaran hari ini sudah selesai.</p>
     </template>

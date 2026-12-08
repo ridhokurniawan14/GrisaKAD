@@ -12,23 +12,18 @@ const when = (e: Ev) => {
   const base = e.start === e.end ? `${s.d} ${s.b}` : `${s.d} ${s.b} – ${f.d} ${f.b}`
   return e.start <= today && today <= e.end ? `Hari ini · ${base}` : base
 }
-const items = computed(() => (list.data.value ?? []).slice(0, 3))
+const first = computed(() => (list.data.value ?? [])[0] ?? null)
+const more = computed(() => Math.max(0, (list.data.value ?? []).length - 1))
 </script>
 
 <template>
-  <section v-if="items.length" class="card">
-    <NuxtLink to="/kalender" class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-zinc-800">
-      <span class="flex items-center gap-2 text-sm font-bold"><Icon name="clock" /> Agenda sekolah</span>
-      <span class="text-xs font-semibold text-amber-700 dark:text-amber-300">Kalender</span>
-    </NuxtLink>
-    <ul class="divide-y divide-slate-100 dark:divide-zinc-800">
-      <li v-for="e in items" :key="e.id" class="flex items-center gap-3 px-4 py-2.5">
-        <span class="h-2.5 w-2.5 shrink-0 rounded-full" :style="{ background: e.color }" />
-        <div class="min-w-0 flex-1">
-          <div class="truncate text-sm font-semibold">{{ e.title }}</div>
-          <div class="text-xs muted">{{ when(e) }}<template v-if="e.is_holiday"> · libur</template></div>
-        </div>
-      </li>
-    </ul>
-  </section>
+  <!-- Satu agenda terdekat saja; selengkapnya di Menu → Kalender. -->
+  <NuxtLink v-if="first" to="/kalender" class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+    <span class="h-2.5 w-2.5 shrink-0 rounded-full" :style="{ background: first.color }" />
+    <div class="min-w-0 flex-1 leading-tight">
+      <div class="truncate text-sm font-semibold">{{ first.title }}</div>
+      <div class="text-xs muted">{{ when(first) }}<template v-if="first.is_holiday"> · libur</template></div>
+    </div>
+    <span class="shrink-0 text-xs font-semibold text-amber-700 dark:text-amber-300">Agenda<template v-if="more"> +{{ more }}</template> ›</span>
+  </NuxtLink>
 </template>

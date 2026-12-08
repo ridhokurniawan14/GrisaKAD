@@ -13,21 +13,6 @@ const tgl = (ymd: string) => { const [, m, d] = ymd.split('-').map(Number); retu
 </script>
 
 <template>
-  <NuxtLink v-if="type === 'student' && stu.data.value?.open && left > 0" to="/ulasan" class="card flex items-center gap-3 border-2 !border-amber-400 px-4 py-3">
-    <span class="text-2xl text-amber-400">★</span>
-    <div class="min-w-0 flex-1">
-      <div class="text-sm font-bold">Nilai guru-gurumu</div>
-      <p class="text-sm">{{ left }} guru belum dinilai · sampai {{ tgl(stu.data.value.period!.closes_on) }} · anonim</p>
-    </div>
-    <span class="text-xs muted">›</span>
-  </NuxtLink>
-
-  <NuxtLink v-else-if="type === 'teacher' && tch.data.value?.periods?.length" to="/ulasan-hasil" class="card flex items-center gap-3 px-4 py-3">
-    <span class="text-2xl text-amber-400">★</span>
-    <div class="min-w-0 flex-1">
-      <div class="text-sm font-bold">Ulasan guru</div>
-      <p class="text-sm">{{ tch.data.value.locked ? 'Pengisian siswa sedang berjalan' : 'Lihat hasil ulasan dari siswa' }}</p>
-    </div>
-    <span class="text-xs muted">›</span>
-  </NuxtLink>
+  <!-- Siswa: hanya muncul saat ada guru yang belum dinilai. Guru: akses lewat Menu → Ulasan guru. -->
+  <AlertStrip v-if="type === 'student' && stu.data.value?.open && left > 0" to="/ulasan" emoji="★" tone="amber" title="Nilai guru-gurumu" :text="`${left} guru belum dinilai · sampai ${tgl(stu.data.value.period!.closes_on)} · anonim`" />
 </template>

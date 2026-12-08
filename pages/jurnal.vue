@@ -4,7 +4,7 @@ import type { JurnalBlock, JurnalData, JurnalHistory } from '~/types/jurnal'
 useHead({ title: 'Jurnal · GrisaKAD' })
 
 const auth = useAuth()
-const tab = ref<'isi' | 'riwayat'>('isi')
+const tab = ref<'isi' | 'riwayat' | 'rekap' | 'cetak'>('isi')
 const date = ref('')
 const q = computed(() => (date.value ? `?date=${date.value}` : ''))
 
@@ -13,6 +13,7 @@ const { data, error, loading, updatedAt, load } = useLoad(async () => {
   if (!date.value) date.value = r.date
   return r
 })
+const exempt = computed(() => ((data.value as any)?.exempt ?? []) as { class: string; subject: string; reason: string }[])
 const hist = useLoad(async () => (await auth.api<{ data: JurnalHistory[] }>('id', '/api/v1/me/journal/history')).data)
 
 const bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
@@ -81,9 +82,11 @@ const stColor = { sakit: 'bg-amber-500 text-white', izin: 'bg-sky-500 text-white
   <div class="space-y-4">
     <h1 class="text-xl font-bold">Jurnal mengajar</h1>
 
-    <div class="flex gap-1">
+    <div class="flex flex-wrap gap-1">
       <button class="btn !px-3 !py-1.5 text-sm" :class="tab === 'isi' ? 'btn-primary' : 'btn-ghost'" @click="tab = 'isi'">Isi jurnal</button>
       <button class="btn !px-3 !py-1.5 text-sm" :class="tab === 'riwayat' ? 'btn-primary' : 'btn-ghost'" @click="tab = 'riwayat'">Riwayat</button>
+      <button class="btn !px-3 !py-1.5 text-sm" :class="tab === 'rekap' ? 'btn-primary' : 'btn-ghost'" @click="tab = 'rekap'">Rekap siswa</button>
+      <button class="btn !px-3 !py-1.5 text-sm" :class="tab === 'cetak' ? 'btn-primary' : 'btn-ghost'" @click="tab = 'cetak'">Cetak PDF</button>
     </div>
 
     <template v-if="tab === 'isi'">
@@ -93,6 +96,10 @@ const stColor = { sakit: 'bg-amber-500 text-white', izin: 'bg-sky-500 text-white
         <button class="btn btn-ghost !px-3" @click="shift(1)">›</button>
       </div>
       <LoadBar :loading="loading" :updated-at="updatedAt" @refresh="load()" />
+      <div v-if="exempt.length" class="card border-2 !border-sky-400 p-4 text-sm">
+        <b>Tidak perlu mengisi jurnal:</b>
+        <span v-for="(x, i) in exempt" :key="i" class="block">{{ x.class }} · {{ x.subject }} — {{ x.reason }}</span>
+      </div>
       <Skeleton v-if="loading && !data" />
       <div v-else-if="error && !data" class="card p-5 text-sm text-rose-600 dark:text-rose-400">{{ error }}</div>
       <div v-else-if="data?.holiday" class="card p-5 text-sm"><b>Libur:</b> {{ data.holiday }}</div>
@@ -113,7 +120,7 @@ const stColor = { sakit: 'bg-amber-500 text-white', izin: 'bg-sky-500 text-white
       </button>
     </template>
 
-    <template v-else>
+    <template v-else-if="tab === 'riwayat'">
       <Skeleton v-if="hist.loading.value && !hist.data.value" />
       <div v-else-if="hist.data.value && !hist.data.value.length" class="card p-5 text-sm muted">Belum ada jurnal.</div>
       <div v-for="h in hist.data.value ?? []" :key="h.id" class="card px-4 py-3">
@@ -123,6 +130,8 @@ const stColor = { sakit: 'bg-amber-500 text-white', izin: 'bg-sky-500 text-white
         <p v-if="h.absent" class="text-xs muted">{{ h.absent }} siswa tidak hadir</p>
       </div>
     </template>
+    <JurnalRekap v-else-if="tab === 'rekap'" />
+    <JurnalCetak v-else-if="tab === 'cetak'" />
 
     <!-- formulir -->
     <div v-if="cur" class="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center" @click.self="cur = null">
@@ -158,5 +167,6 @@ const stColor = { sakit: 'bg-amber-500 text-white', izin: 'bg-sky-500 text-white
         </div>
       </div>
     </div>
+
   </div>
 </template>
