@@ -38,7 +38,7 @@ const nav = computed(() => {
     if (wali) all.push(I('/kelas', 'Kelas saya', 'users'), I('/tagihan-kelas', 'Tagihan kelas', 'receipt'), I('/absensi', 'Absensi', 'clock'))
     all.push(I('/ulasan-hasil', 'Ulasan guru', 'chat'))
     if (perms.can('journals.view')) all.push(I('/pantauan', 'Pantauan jurnal', 'clock'))
-    all.push(lapor)
+    if (!perms.can('reports.handle')) all.push(lapor) // BK tidak perlu melapor ke dirinya sendiri
     if (bk) all.push(bkItem)
     if (perms.can('discipline.manage') || perms.can('discipline.view')) all.push(I('/poin', 'Poin siswa', 'id'))
     else if (wali) all.push(I('/poin', 'Poin kelas', 'id'))
@@ -78,7 +78,7 @@ const forbidden = computed(() => {
   if (['/guru', '/jurnal'].some(under)) return m.type !== 'teacher'
   if (under('/ulasan-hasil')) return m.type !== 'teacher'
   if (under('/ulasan')) return m.type !== 'student'
-  if (under('/lapor')) return !(m.type === 'student' || m.type === 'teacher')
+  if (under('/lapor')) return !(m.type === 'student' || (m.type === 'teacher' && !perms.can('reports.handle')))
   if (under('/poin')) return !(m.type === 'student' || (m.type === 'teacher' && (isWali || perms.can('discipline.manage') || perms.can('discipline.view'))))
   if (under('/bk')) return !(perms.can('reports.handle') || perms.can('reports.view'))
   if (under('/pantauan')) return !(m.type === 'teacher' && perms.can('journals.view'))

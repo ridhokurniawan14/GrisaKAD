@@ -6,12 +6,13 @@ const route = useRoute()
 const perms = usePermissions()
 const tab = ref<'all' | 'suggest'>('all')
 const q = ref('')
+const inactive = ref(false)
 const page = ref(1)
-const { data, error, loading, load } = useLoad(async () => await auth.api<PoinList>('id', `/api/v1/me/discipline/overview?filter=${tab.value}&q=${encodeURIComponent(q.value.trim())}&page=${page.value}&per_page=12`))
+const { data, error, loading, load } = useLoad(async () => await auth.api<PoinList>('id', `/api/v1/me/discipline/overview?filter=${tab.value}&q=${encodeURIComponent(q.value.trim())}&page=${page.value}&include_inactive=${inactive.value ? 1 : 0}&per_page=12`))
 
 let t: ReturnType<typeof setTimeout> | undefined
 watch(q, (v) => { clearTimeout(t); if (v.trim().length === 1) return; t = setTimeout(() => { page.value = 1; load(true) }, 400) })
-watch(tab, () => { page.value = 1; load(true) })
+watch([tab, inactive], () => { page.value = 1; load(true) })
 const go = (p: number) => { page.value = p; load(true) }
 
 const top = ref('')
@@ -128,6 +129,7 @@ async function reprint(uuid: string) { pdfBusy.value = true; try { await pdf(uui
       <button class="shrink-0 rounded-full border px-3 py-1.5 text-sm" :class="tab === 'suggest' ? 'border-transparent bg-rose-600 text-white' : 'border-slate-200 dark:border-zinc-700'" @click="tab = 'suggest'">Perlu SP <span class="opacity-80">{{ data?.suggest_count ?? 0 }}</span></button>
     </div>
     <input v-if="tab === 'all'" v-model="q" placeholder="Cari nama siswa (min. 2 huruf)…" :class="inp">
+    <label v-if="tab === 'all'" class="flex items-center gap-2 text-sm"><input v-model="inactive" type="checkbox"> Termasuk siswa nonaktif (keluar/DO/lulus)</label>
 
     <Skeleton v-if="loading && !data" />
     <div v-else-if="error && !data" class="card p-5 text-sm text-rose-600 dark:text-rose-400">{{ error }}</div>
@@ -135,7 +137,7 @@ async function reprint(uuid: string) { pdfBusy.value = true; try { await pdf(uui
     <div v-else class="space-y-2">
       <button v-for="r in data.data" :key="r.uuid" class="card flex w-full items-center justify-between gap-3 p-4 text-left text-sm" @click="openDetail(r.uuid)">
         <div class="min-w-0">
-          <div class="truncate font-semibold">{{ r.name }}</div>
+          <div class="truncate font-semibold">{{ r.name }} <span v-if="r.inactive" class="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-zinc-700 dark:text-zinc-200">{{ r.status_label ?? 'Nonaktif' }}</span></div>
           <div class="text-xs muted">{{ r.class ?? '-' }}<template v-if="r.level"> · tingkat {{ r.level }}</template></div>
           <span v-if="r.needs_letter" class="mt-1 inline-block rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">Perlu {{ r.level }}</span>
         </div>
@@ -167,7 +169,7 @@ async function reprint(uuid: string) { pdfBusy.value = true; try { await pdf(uui
           <button class="btn btn-primary shrink-0" @click="openSp">Terbitkan</button>
         </div>
         <div v-if="cur.can_manage" class="flex gap-2">
-          <button class="btn btn-ghost flex-1" @click="openForm('', cur.student)">+ Catat poin</button>
+          <button v-if="!cur.inactive" class="btn btn-ghost flex-1" @click="openForm('', cur.student)">+ Catat poin</button>
           <button class="btn btn-ghost flex-1" @click="openSp">Terbitkan surat</button>
         </div>
 
